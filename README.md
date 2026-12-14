@@ -39,7 +39,8 @@ Unlike legacy privacy networks constrained by degrading decoy sets (RingCT) or o
 * **Recursive Plonky3 STARKs over KoalaBear:** Fast recursive zero-knowledge proving over the 31-bit KoalaBear prime field ($p = 2^{31} - 2^{24} + 1$), enabling **sub-2ms SIMD-vectorized proof verification** (`< 2.0 ms`).
 * **5.0-Second Cadence & Fast Finality:** Decoupled Wormhole consensus pipeline regulated by 60-window Linear Weighted Moving Average (LWMA) difficulty adjustment with hard reorg bounds (`MAX_REORG_DEPTH = 100`).
 * **OIP-1 Three-Tier State Storage:** Retains full consensus state and 116-byte compact note outputs permanently for trustless seed-phrase wallet recovery, bounding annual growth to just **~1.25 GB/year** with opt-in witness pruning (`--prune`).
-* **Zero Premine Fair Launch:** 100% pure proof-of-work monetary distribution. No private venture rounds, no foundation taxes, and zero insider discounts.
+* **Bitcoin-Style Halving Emission & 25.2M Hard Cap:** Initial block reward of **`0.50 ONRS`** halving cleanly every 4 years (`25,228,800 blocks` at 5.0s cadence) across 26 eras (~104 years) to an exact hard cap of **`25,228,800 ONRS`**.
+* **100% Pure Fair Launch:** Exactly **0.00% Premine**, 0% Presale, and 0% Foundation Tax. Genesis contains zero spendable coins. Mining begins under identical public difficulty at Block 1.
 
 ---
 
