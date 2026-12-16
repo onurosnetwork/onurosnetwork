@@ -1,93 +1,49 @@
-<div align="center">
-
-```
-   ___  _  _ _   _ ___  ____  ____  
-  / _ \| \| | | | | _ \/ __ \/ ___| 
- | | | | .` | |_| |   / / _` \___ \ 
- | |_| | |\ |  _  | |\ \ \__, |___) |
-  \___/|_| \_|_| |_|_| \_\____/____/  
-```
-
 # Onuros Network
 
-### The Post-Quantum, Shielded Proof-of-Work Layer-1 Blockchain
+> **Project status: experimental research and development. Not production-ready. Do not use for real funds.**
 
-[![Devnet Status](https://img.shields.io/badge/devnet-live%20(55k%2B%20blocks)-00f2fe.svg?style=flat-square)](https://explorer.onuros.com)
-[![Consensus](https://img.shields.io/badge/consensus-LWMA%20PoW%20(5.0s)-10b981.svg?style=flat-square)](https://onuros.com/network/)
-[![Signatures](https://img.shields.io/badge/signatures-NIST%20L3%20MAYO--3%20(616B)-purple.svg?style=flat-square)](https://onuros.com/whitepaper/)
-[![ZK Prover](https://img.shields.io/badge/zero--knowledge-Plonky3%20%7C%20KoalaBear-blue.svg?style=flat-square)](https://onuros.com/privacy/)
-[![Fair Launch](https://img.shields.io/badge/fair%20launch-0%25%20Premine%20%7C%200%25%20Presale-orange.svg?style=flat-square)](https://onuros.com/about/)
-[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-lightgrey.svg?style=flat-square)](LICENSE)
+Onuros is an experimental proof-of-work and shielded-transaction blockchain project. The repositories contain protocol, circuit, wallet, miner, explorer, and mobile prototypes. The current code does **not** establish a production-secure blockchain or a production-ready wallet.
 
-[Website](https://onuros.com) • [Devnet Explorer](https://explorer.onuros.com) • [Developer Docs](https://onuros.com/docs/) • [Whitepaper](https://onuros.com/whitepaper/) • [Mining Guide](https://onuros.com/mining/) • [X / Twitter](https://x.com/OnurosNetwrok)
+## Current verified limitations
 
-</div>
+- No complete production transaction-validity proof is available.
+- The current Plonky3 AIR work covers partial balance/range constraints; it does not prove all Merkle membership, ownership, nullifier, output-opening, hash, state-transition, and authorization relations.
+- Recursive checkpoint proving and verification are disabled. Checkpoint metadata is not accepted as a cryptographic proof.
+- The production block verifier is not implemented. Raw block commits, normal block production, inbound P2P block acceptance, mining submission, and transaction submission are disabled or fail closed in the security review branches.
+- The explorer is informational only. It does not independently verify consensus finality; its stale WASM verifier binary and browser miner are disabled.
+- Desktop and browser wallet operations are disabled because the legacy interfaces used placeholder/simulated wallet behavior. Mobile biometric unlock has been disabled pending authenticator-bound secure storage.
+- The standalone miner is experimental. GPU mining is not implemented, and the former faucet-based stress harness did not measure signed transaction throughput.
+- MAYO-3 is an experimental candidate implementation, not a finalized NIST standard. No independent cryptographic audit or production certification is claimed.
+- No current public devnet height, endpoint, block cadence, token supply, emission schedule, mining reward, TPS, privacy leakage, or finality claim is certified by this repository.
 
----
+## Repository map
 
-## ⚡ Overview
+| Repository | Scope | Current status |
+|---|---|---|
+| [onuros](https://github.com/onurosnetwork/onuros) | Main Rust workspace, daemon, protocol, circuits, storage, explorer assets | Security containment/rework branch under review |
+| [onuros-core](https://github.com/onurosnetwork/onuros-core) | Core protocol and consensus hardening | Draft hardening PR; not a production node |
+| [onuros-mayo](https://github.com/onurosnetwork/onuros-mayo) | Experimental MAYO wrapper and arithmetic work | Candidate implementation; requires independent review |
+| [onuros-wallet](https://github.com/onurosnetwork/onuros-wallet) | Rust vault/account prototype and desktop GUI | Only key/vault subset is built; legacy GUI disabled |
+| [onuros-miner](https://github.com/onurosnetwork/onuros-miner) | CPU PoW client and stress harness | Input validation rework under review; GPU unsupported |
+| [onuros-explorer](https://github.com/onurosnetwork/onuros-explorer) | Explorer, browser wallet, WASM assets | Informational UI; wallet, mining, and proof verification disabled |
+| [onuros-mobile](https://github.com/onurosnetwork/onuros-mobile) | Mobile wallet prototype | Vault hardening under review; not approved for real funds |
+| [onurosnetwork](https://github.com/onurosnetwork/onurosnetwork) | Project overview | Status documentation |
 
-**Onuros** is an open, post-quantum proof-of-work blockchain engineered with mandatory recursive zero-knowledge shielding, accessible consumer GPU mining, and sub-second execution. 
+## Security review branches
 
-Unlike legacy privacy networks constrained by degrading decoy sets (RingCT) or optional transparent pools, Onuros enforces **100% shielded state transitions from Block 0** while permanently future-proofing transaction histories against Shor's quantum algorithm.
+These are review branches, not releases. They have not been merged or deployed:
 
----
+- [Main workspace security rework](https://github.com/onurosnetwork/onuros/pull/2)
+- [Core critical hardening](https://github.com/onurosnetwork/onuros-core/pull/1)
+- [MAYO implementation review](https://github.com/onurosnetwork/onuros-mayo/pull/1)
+- [Miner input validation](https://github.com/onurosnetwork/onuros-miner/pull/1)
+- [Explorer proof-verification containment](https://github.com/onurosnetwork/onuros-explorer/pull/1)
+- [Mobile vault hardening](https://github.com/onurosnetwork/onuros-mobile/pull/1)
 
-## 🛡️ Protocol Architecture Highlights
+## Safe-use statement
 
-* **NIST Level 3 MAYO-3 Signatures:** Multivariate quadratic digital signatures achieving an ultra-compact **616-byte footprint** (5.4× smaller than lattice-based alternatives).
-* **Recursive Plonky3 STARKs over KoalaBear:** Fast recursive zero-knowledge proving over the 31-bit KoalaBear prime field ($p = 2^{31} - 2^{24} + 1$), enabling **sub-2ms SIMD-vectorized proof verification** (`< 2.0 ms`).
-* **5.0-Second Cadence & Fast Finality:** Decoupled Wormhole consensus pipeline regulated by 60-window Linear Weighted Moving Average (LWMA) difficulty adjustment with hard reorg bounds (`MAX_REORG_DEPTH = 100`).
-* **OIP-1 Three-Tier State Storage:** Retains full consensus state and 116-byte compact note outputs permanently for trustless seed-phrase wallet recovery, bounding annual growth to just **~1.25 GB/year** with opt-in witness pruning (`--prune`).
-* **Bitcoin-Style Halving Emission & 25.2M Hard Cap:** Initial block reward of **`0.50 ONRS`** halving cleanly every 4 years (`25,228,800 blocks` at 5.0s cadence) across 26 eras (~104 years) to an exact hard cap of **`25,228,800 ONRS`**.
-* **100% Pure Fair Launch:** Exactly **0.00% Premine**, 0% Presale, and 0% Foundation Tax. Genesis contains zero spendable coins. Mining begins under identical public difficulty at Block 1.
+Do not install a node with a privileged shell pipeline, send funds, mine for rewards, or treat explorer output as verified finality based on the current repositories. Wait for a complete implementation, passing reproducible CI, independent cryptographic review, adversarial multi-node testing, signed release artifacts, and an explicitly announced production release.
 
----
+## License
 
-## 🚀 10-Second Node Quickstart (Linux x86_64)
-
-Spin up an automated, production-grade consensus validator daemon connected to the live devnet:
-
-```bash
-curl -sSf https://onuros.com/install.sh | sudo bash
-```
-
-Check node sync progress:
-```bash
-curl -s http://127.0.0.1:8545/v1/chain/tip
-```
-
----
-
-## 📦 Core Ecosystem Repositories
-
-| Repository | Description | Primary Language |
-| :--- | :--- | :---: |
-| **[`onuros-core`](https://github.com/onurosnetwork/onuros-core)** | Flagship consensus daemon, Plonky3 AIR circuits, and embedded storage engine | `Rust` |
-| **[`onuros-miner`](https://github.com/onurosnetwork/onuros-miner)** | Standalone GPU/CPU miner with built-in PPLNS mini-pool share coordinator | `Rust / C++` |
-| **[`onuros-wallet`](https://github.com/onurosnetwork/onuros-wallet)** | Native desktop GUI client with zero-scan BIP 158 compact filter balance recovery | `Rust / WebAssembly` |
-| **[`onuros-explorer`](https://github.com/onurosnetwork/onuros-explorer)** | Real-time block explorer, client WebAssembly proving suite, and web wallet | `TypeScript / Rust / Wasm` |
-| **[`onuros-mayo`](https://github.com/onurosnetwork/onuros-mayo)** | Pure-Rust implementation of the NIST IR 8610 Level 3 MAYO-3 signature scheme | `Rust` |
-
----
-
-## 🌐 Official Network Endpoints & Topologies
-
-```
-Network Name       : Onuros Public Devnet
-Active Height      : 55,160+ Blocks Confirmed
-Public RPC Server  : https://explorer.onuros.com/v1 (Port 8545)
-P2P Bootstrap Seed : 15.235.81.241:9000 (TCP Encrypted Gossip)
-Explorer & Web UI  : https://explorer.onuros.com
-Target Block Time  : 5.0 Seconds (60-window LWMA DAA)
-Minimum Network Fee: 0.001 ONRS (100,000 Atomic Units)
-```
-
----
-
-<div align="center">
-
-**Built for the next century of financial privacy.**  
-Dual-licensed under [MIT](LICENSE) and [Apache 2.0](LICENSE).
-
-</div>
+See each repository's license file. Most components are dual-licensed under MIT or Apache-2.0.
